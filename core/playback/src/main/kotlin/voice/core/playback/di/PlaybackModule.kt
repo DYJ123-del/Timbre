@@ -156,14 +156,17 @@ interface PlaybackModule {
       .setSessionActivity(mainActivityIntentProvider.toCurrentBook())
       .setMediaButtonPreferences(
         listOf(
-          CommandButton.Builder(CommandButton.ICON_SKIP_BACK)
-            .setDisplayName(context.getString(StringsR.string.playback_action_rewind))
-            .setPlayerCommand(Player.COMMAND_SEEK_BACK)
+          // Chapter navigation in the media notification: for a book with
+          // hundreds of chapters, skipping by chapter is what the reader
+          // wants; the fine ±10s seek stays available in the player screen.
+          CommandButton.Builder(CommandButton.ICON_PREVIOUS)
+            .setDisplayName(context.getString(StringsR.string.playback_action_previous_chapter))
+            .setPlayerCommand(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
             .setSlots(CommandButton.SLOT_BACK)
             .build(),
-          CommandButton.Builder(CommandButton.ICON_SKIP_FORWARD)
-            .setDisplayName(context.getString(StringsR.string.playback_action_fast_forward))
-            .setPlayerCommand(Player.COMMAND_SEEK_FORWARD)
+          CommandButton.Builder(CommandButton.ICON_NEXT)
+            .setDisplayName(context.getString(StringsR.string.playback_action_next_chapter))
+            .setPlayerCommand(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
             .setSlots(CommandButton.SLOT_FORWARD)
             .build(),
         ),

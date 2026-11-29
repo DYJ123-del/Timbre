@@ -93,6 +93,8 @@ class VoicePlayer(
 
   // 蓝牙/锁屏的上一集/下一集行为：true=切换章节，false=快退/快进。
   // 在 init 里收集一次缓存，避免在媒体按键回调里阻塞读 DataStore。
+  // 注意：seekToPreviousMediaItem/seekToNextMediaItem 不走此开关——
+  // 通知栏与锁屏的章节切换按钮必须始终按章切换。
   @Volatile
   private var btSkipToChapter: Boolean = true
 
@@ -362,21 +364,9 @@ class VoicePlayer(
       .build()
   }
 
-  override fun seekToPreviousMediaItem() {
-    if (btSkipToChapter) {
-      super.seekToPreviousMediaItem()
-    } else {
-      seekBack()
-    }
-  }
-
-  override fun seekToNextMediaItem() {
-    if (btSkipToChapter) {
-      super.seekToNextMediaItem()
-    } else {
-      seekForward()
-    }
-  }
+  // seekToPreviousMediaItem/seekToNextMediaItem 的覆写已删除：
+  // 通知栏的章节按钮走这两个方法，必须无条件按章切换；
+  // btSkipToChapter 开关只影响蓝牙媒体键（seekToPrevious/seekToNext）。
 
   override fun seekToPrevious() {
     if (btSkipToChapter) {

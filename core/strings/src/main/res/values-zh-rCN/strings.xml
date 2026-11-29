@@ -74,6 +74,8 @@
     <string name="playback.action.pause">暂停</string>
     <string name="playback.action.play">播放</string>
     <string name="playback.action.play_pause">播放 / 暂停</string>
+    <string name="playback.action.previous_chapter">上一集</string>
+    <string name="playback.action.next_chapter">下一集</string>
     <string name="playback.action.rewind">回退</string>
     <string name="playback.live">直播中</string>
     <string name="playback.battery_optimization.action">更新</string>
