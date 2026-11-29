@@ -50,9 +50,6 @@ private data class RecommendSource(
   val groups: List<OnlineRecommendGroup>,
 )
 
-/** Matches the limit the extension backend sends for one browse page. */
-private const val DISCOVER_PAGE_SIZE = 30
-
 /**
  * Stable identity of a recommendation row, also used as the LazyColumn key.
  * Duplicates are dropped before they reach the list (see [PagedList]) because
@@ -140,7 +137,7 @@ internal fun DiscoverContent(
     paging = PagedList()
     try {
       val result = service.browse(group.source, group.groupId, 1)
-      val loaded = paging.append(result, DISCOVER_PAGE_SIZE, ::discoverKey)
+      val loaded = paging.append(result, ::discoverKey)
       paging = loaded
       cachedBooks = cachedBooks + (cacheKey to loaded)
       // 换分类后列表从顶部开始，否则会停在上一分类的滚动位置，直接触发下一页。
@@ -184,7 +181,7 @@ internal fun DiscoverContent(
       val next = service.browse(group.source, group.groupId, paging.page + 1)
       // 切了推荐位/源之后返回的旧页必须丢掉，否则会拼进新的列表
       if (selectedGroup != group) return@LaunchedEffect
-      val appended = paging.append(next, DISCOVER_PAGE_SIZE, ::discoverKey)
+      val appended = paging.append(next, ::discoverKey)
       paging = appended
       cachedBooks = cachedBooks + (group.cacheKey() to appended)
     } catch (e: CancellationException) {

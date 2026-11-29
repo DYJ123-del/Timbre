@@ -18,16 +18,19 @@ internal data class PagedList<T>(
   val isStarted: Boolean get() = page > 0
 
   /**
-   * 并入一页。[pageSize] 是请求时用的 limit，用于判断「不满一页 = 到底」。
+   * 并入一页。
    *
-   * 三种情况都算到底：
+   * 两种情况算到底：
    * - 返回空列表；
-   * - 返回条数少于 [pageSize]；
    * - 整页都是已存在的条目（服务端忽略 offset，再请求也只会拿到同一批）。
+   *
+   * 返回条数少于请求的 limit **不算**到底：源的服务端可能把每页条数压到
+   * 请求的 limit 之下（番茄畅听的榜单接口每页固定 16 条，无论 limit=30），
+   * 短一页就终止会让这类源永远只有一页。真实到底由下一次触底的空页或
+   * 全重复页兜底判定，代价是到底后多一次探测请求。
    */
   fun append(
     pageItems: List<T>,
-    pageSize: Int,
     key: (T) -> String,
   ): PagedList<T> {
     val known = items.mapTo(HashSet(items.size), key)
@@ -36,7 +39,7 @@ internal data class PagedList<T>(
       if (!known.add(key(item))) continue
       fresh += item
     }
-    val end = pageItems.isEmpty() || pageItems.size < pageSize || fresh.isEmpty()
+    val end = pageItems.isEmpty() || fresh.isEmpty()
     val merged = ArrayList<T>(items.size + fresh.size)
     merged.addAll(items)
     merged.addAll(fresh)
